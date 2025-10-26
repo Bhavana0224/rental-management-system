@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Rental Agreement - Rental Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .form-container {
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .header h1 {
+            color: #667eea;
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .header p {
+            color: #666;
+        }
+        
+        .property-summary {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+        }
+        
+        .property-summary h3 {
+            color: #333;
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+        
+        .property-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #666;
+        }
+        
+        .info-value {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .alert-error {
+            background: #fee;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+        
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 1rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+        
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-container {
+                padding: 2rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="form-container">
+            <div class="header">
+                <h1>📋 Create Rental Agreement</h1>
+                <p>Review property details and fill in rental terms</p>
+            </div>
+            
+            <div class="property-summary" th:if="${property != null}">
+                <h3>Property Details</h3>
+                <div class="property-info">
+                    <div class="info-item">
+                        📍 <span class="info-value" th:text="${property.address}">Address</span>
+                    </div>
+                    <div class="info-item">
+                        🏙️ <span class="info-value" th:text="${property.locality + ', ' + property.city}">Location</span>
+                    </div>
+                    <div class="info-item">
+                        💰 <span class="info-value">₹<span th:text="${property.price}">15000</span>/month</span>
+                    </div>
+                    <div class="info-item">
+                        📐 <span class="info-value" th:text="${property.sqFeet + ' sq ft'}">Area</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+            
+            <form method="post" action="/rentals/create">
+                <input type="hidden" name="propertyId" th:value="${rental.propertyId}">
+                <input type="hidden" name="ownerId" th:value="${rental.ownerId}">
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Monthly Rent (₹) *</label>
+                        <input type="number" name="monthlyRent" th:value="${rental.monthlyRent}" 
+                               required readonly style="background: #f3f4f6;">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Security Deposit (₹) *</label>
+                        <input type="number" name="securityDeposit" 
+                               th:value="${rental.monthlyRent * 2}" 
+                               required min="0" step="100">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Start Date *</label>
+                        <input type="date" name="startDate" required 
+                               th:min="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>End Date *</label>
+                        <input type="date" name="endDate" required>
+                    </div>
+                    
+                    <div class="form-group full-width">
+                        <label>Rules & Terms</label>
+                        <textarea name="rules" placeholder="Enter any rules or terms (e.g., No pets, No smoking, Maintenance paid quarterly, etc.)"></textarea>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">✨ Create Agreement</button>
+                    <a href="/properties" class="btn btn-secondary">← Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

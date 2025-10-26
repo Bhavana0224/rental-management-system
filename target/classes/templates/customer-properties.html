@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Properties - Rental Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .header {
+            background: white;
+            padding: 20px 40px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo {
+            font-size: 30px;
+        }
+        
+        .header-title h1 {
+            color: #667eea;
+            font-size: 24px;
+        }
+        
+        .header-right {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: #f44;
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .search-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .property-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+        
+        .property-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s;
+            background: #fff;
+        }
+        
+        .property-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+            transform: translateY(-5px);
+        }
+        
+        .property-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+        
+        .property-id {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 18px;
+        }
+        
+        .property-status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .property-info {
+            margin-bottom: 15px;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .info-label {
+            color: #666;
+        }
+        
+        .info-value {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .property-address {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .property-description {
+            font-size: 13px;
+            color: #777;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .rent-highlight {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        
+        .rent-amount {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .rent-label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        
+        .btn-view {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        
+        .empty-state-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+        
+        .empty-state h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .empty-state p {
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-left">
+            <div class="logo">🏠</div>
+            <div class="header-title">
+                <h1>Browse Available Properties</h1>
+            </div>
+        </div>
+        <div class="header-right">
+            <a href="/customer/dashboard" class="btn btn-secondary">← Back to Dashboard</a>
+            <a href="/logout" class="btn btn-danger">Logout</a>
+        </div>
+    </div>
+    
+    <div class="content">
+        <form class="search-bar" method="get" action="/customer/properties">
+            <input type="text" name="location" class="search-input" 
+                   placeholder="🔍 Search by location (e.g., Bachupally, Miyapur...)" 
+                   th:value="${param.location}">
+            <button type="submit" class="btn btn-primary">Search</button>
+            <a href="/customer/properties" class="btn btn-secondary">Clear</a>
+        </form>
+        
+        <div th:if="${properties.empty}" class="empty-state">
+            <div class="empty-state-icon">🏘️</div>
+            <h3>No Properties Found</h3>
+            <p>Try adjusting your search criteria</p>
+        </div>
+        
+        <div th:unless="${properties.empty}" class="property-grid">
+            <div th:each="property : ${properties}" class="property-card">
+                <div class="property-header">
+                    <div class="property-id" th:text="${property.propertyId}">P001</div>
+                    <span class="property-status" th:text="${property.status}">Available</span>
+                </div>
+                
+                <div class="rent-highlight">
+                    <div class="rent-amount" th:text="'₹' + ${property.amount}">₹15,000</div>
+                    <div class="rent-label">Per Month</div>
+                </div>
+                
+                <div class="property-info">
+                    <div class="info-row">
+                        <span class="info-label">📍 Location:</span>
+                        <span class="info-value" th:text="${property.location}">Bachupally</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">🏷️ Type:</span>
+                        <span class="info-value" th:text="${property.type}">Residential</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">📐 Area:</span>
+                        <span class="info-value" th:text="${property.sqFeet} + ' sq ft'">1100 sq ft</span>
+                    </div>
+                </div>
+                
+                <div class="property-address" th:text="${property.address}">
+                    Flat No. 203, SMR Vinay City, Bachupally, Hyderabad
+                </div>
+                
+                <div class="property-description" th:text="${property.description}">
+                    2BHK Apartment, 2 Bathrooms, 5 years old
+                </div>
+                
+                <a th:href="@{/customer/properties/{id}(id=${property.propertyId})}" 
+                   class="btn-view">View Details →</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

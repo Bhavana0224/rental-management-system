@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rentals - Rental Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 1.5rem 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .header h1 {
+            color: #667eea;
+            font-size: 2rem;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+        
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #059669;
+        }
+        
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+        
+        .alert-error {
+            background: #fee;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+        
+        .rentals-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+        
+        .rental-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+        
+        .rental-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        .rental-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .rental-title {
+            font-size: 1.5rem;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .rental-id {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .rental-status {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .status-active {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-expired {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .status-terminated {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .rental-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+        
+        .detail-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .detail-value {
+            color: #333;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .rental-actions {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        
+        .empty-state {
+            background: white;
+            padding: 4rem 2rem;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .empty-icon {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .empty-title {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        
+        .empty-desc {
+            color: #666;
+            margin-bottom: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+            }
+            
+            .rental-header {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Rental Agreements</h1>
+            <a href="/dashboard" class="btn btn-secondary">← Back to Dashboard</a>
+        </div>
+        
+        <div th:if="${param.success}" class="alert alert-success" th:text="${param.success}"></div>
+        <div th:if="${param.error}" class="alert alert-error" th:text="${param.error}"></div>
+        
+        <div th:if="${#lists.isEmpty(rentals)}" class="empty-state">
+            <div class="empty-icon">📋</div>
+            <h2 class="empty-title">No Rental Agreements Found</h2>
+            <p class="empty-desc" th:if="${userType == 'CUSTOMER'}">
+                Browse available properties and create your first rental agreement
+            </p>
+            <p class="empty-desc" th:if="${userType == 'OWNER'}">
+                No active rental agreements for your properties yet
+            </p>
+            <a href="/properties" class="btn btn-success" th:if="${userType == 'CUSTOMER'}">
+                Browse Properties
+            </a>
+        </div>
+        
+        <div class="rentals-grid" th:if="${!#lists.isEmpty(rentals)}">
+            <div class="rental-card" th:each="rental : ${rentals}">
+                <div class="rental-header">
+                    <div>
+                        <div class="rental-title">Agreement #<span th:text="${rental.agreementId}">A001</span></div>
+                        <div class="rental-id">
+                            Property: <span th:text="${rental.propertyId}">P001</span>
+                        </div>
+                    </div>
+                    <span class="rental-status"
+                          th:classappend="${rental.status == 'Active'} ? 'status-active' : 
+                                         (${rental.status == 'Expired'} ? 'status-expired' : 'status-terminated')"
+                          th:text="${rental.status}">Active</span>
+                </div>
+                
+                <div class="rental-details">
+                    <div class="detail-item">
+                        <div class="detail-label">Monthly Rent</div>
+                        <div class="detail-value">₹<span th:text="${rental.monthlyRent}">15000</span></div>
+                    </div>
+                    
+                    <div class="detail-item" th:if="${rental.securityDeposit != null}">
+                        <div class="detail-label">Security Deposit</div>
+                        <div class="detail-value">₹<span th:text="${rental.securityDeposit}">30000</span></div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">Start Date</div>
+                        <div class="detail-value" th:text="${#temporals.format(rental.startDate, 'dd MMM yyyy')}">10 Jan 2025</div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <div class="detail-label">End Date</div>
+                        <div class="detail-value" th:text="${#temporals.format(rental.endDate, 'dd MMM yyyy')}">09 Jan 2026</div>
+                    </div>
+                    
+                    <div class="detail-item" th:if="${userType == 'OWNER'}">
+                        <div class="detail-label">Customer ID</div>
+                        <div class="detail-value" th:text="${rental.customerId}">C001</div>
+                    </div>
+                </div>
+                
+                <div th:if="${rental.rules != null and !rental.rules.isEmpty()}" style="margin-bottom: 1.5rem;">
+                    <div style="color: #666; font-size: 0.9rem; margin-bottom: 0.5rem;">Rules & Terms</div>
+                    <div style="color: #333;" th:text="${rental.rules}">No loud music, no pets.</div>
+                </div>
+                
+                <div class="rental-actions">
+                    <a th:if="${userType == 'CUSTOMER' and rental.status == 'Active'}"
+                       th:href="@{/payments/make/{id}(id=${rental.agreementId})}" 
+                       class="btn btn-success">
+                        💳 Make Payment
+                    </a>
+                    <a th:if="${rental.status == 'Active'}"
+                       th:href="@{/rentals/terminate/{id}(id=${rental.agreementId})}" 
+                       class="btn btn-danger"
+                       onclick="return confirm('Are you sure you want to terminate this rental agreement?')">
+                        🚫 Terminate Agreement
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

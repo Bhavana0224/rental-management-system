@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Properties - Rental Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 1.5rem 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .header h1 {
+            color: #667eea;
+            font-size: 2rem;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+        
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+        
+        .alert-error {
+            background: #fee;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+        
+        .properties-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .property-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+        
+        .property-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        .property-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 1.5rem;
+            color: white;
+        }
+        
+        .property-id {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 0.5rem;
+        }
+        
+        .property-price {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+        
+        .property-period {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .property-body {
+            padding: 1.5rem;
+        }
+        
+        .property-address {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        
+        .property-location {
+            color: #666;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .property-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #666;
+        }
+        
+        .property-status {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        
+        .status-available {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-rented {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .property-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .property-actions .btn {
+            flex: 1;
+            text-align: center;
+            padding: 0.6rem 1rem;
+            font-size: 0.9rem;
+        }
+        
+        .empty-state {
+            background: white;
+            padding: 4rem 2rem;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .empty-icon {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .empty-title {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        
+        .empty-desc {
+            color: #666;
+            margin-bottom: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .properties-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏢 Properties</h1>
+            <div class="header-actions">
+                <a href="/properties/add" class="btn btn-primary" th:if="${userType == 'OWNER'}">
+                    ➕ Add Property
+                </a>
+                <a href="/dashboard" class="btn btn-secondary">← Back to Dashboard</a>
+            </div>
+        </div>
+        
+        <div th:if="${param.success}" class="alert alert-success" th:text="${param.success}"></div>
+        <div th:if="${param.error}" class="alert alert-error" th:text="${param.error}"></div>
+        
+        <div th:if="${#lists.isEmpty(properties)}" class="empty-state">
+            <div class="empty-icon">🏢</div>
+            <h2 class="empty-title">No Properties Found</h2>
+            <p class="empty-desc" th:if="${userType == 'OWNER'}">
+                Start by adding your first property to the system
+            </p>
+            <p class="empty-desc" th:if="${userType == 'CUSTOMER'}">
+                No properties are currently available for rent
+            </p>
+            <a href="/properties/add" class="btn btn-primary" th:if="${userType == 'OWNER'}">
+                Add Your First Property
+            </a>
+        </div>
+        
+        <div class="properties-grid" th:if="${!#lists.isEmpty(properties)}">
+            <div class="property-card" th:each="property : ${properties}">
+                <div class="property-header">
+                    <div class="property-id" th:text="'ID: ' + ${property.propertyId}">ID: P001</div>
+                    <div class="property-price">₹<span th:text="${property.price}">15000</span></div>
+                    <div class="property-period">per month</div>
+                </div>
+                
+                <div class="property-body">
+                    <div class="property-address" th:text="${property.address}">Flat 203</div>
+                    <div class="property-location">
+                        📍 <span th:text="${property.locality + ', ' + property.city}">Bachupally, Hyderabad</span>
+                    </div>
+                    
+                    <div class="property-details">
+                        <div class="detail-item">
+                            🏠 <span th:text="${property.propertyType}">Residential</span>
+                        </div>
+                        <div class="detail-item">
+                            📐 <span th:text="${property.sqFeet + ' sq ft'}">1100 sq ft</span>
+                        </div>
+                        <div class="detail-item" th:if="${property.bedrooms != null}">
+                            🛏️ <span th:text="${property.bedrooms + ' BHK'}">2 BHK</span>
+                        </div>
+                        <div class="detail-item" th:if="${property.bathrooms != null}">
+                            🚿 <span th:text="${property.bathrooms + ' Bath'}">2 Bath</span>
+                        </div>
+                    </div>
+                    
+                    <span class="property-status" 
+                          th:classappend="${property.status == 'Available'} ? 'status-available' : 'status-rented'"
+                          th:text="${property.status}">Available</span>
+                    
+                    <div class="property-actions">
+                        <a th:href="@{/properties/{id}(id=${property.propertyId})}" class="btn btn-primary">
+                            👁️ View Details
+                        </a>
+                        <a th:if="${userType == 'CUSTOMER' and property.status == 'Available'}"
+                           th:href="@{/rentals/create/{id}(id=${property.propertyId})}" 
+                           class="btn btn-primary">
+                            📋 Rent Now
+                        </a>
+                        <a th:if="${userType == 'OWNER'}"
+                           th:href="@{/properties/delete/{id}(id=${property.propertyId})}" 
+                           class="btn btn-danger"
+                           onclick="return confirm('Are you sure you want to delete this property?')">
+                            🗑️ Delete
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

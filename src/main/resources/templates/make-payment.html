@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Make Payment - Rental Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .form-container {
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .header h1 {
+            color: #667eea;
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .header p {
+            color: #666;
+        }
+        
+        .rental-summary {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+        }
+        
+        .rental-summary h3 {
+            color: #333;
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+        
+        .summary-item:last-child {
+            border-bottom: none;
+            padding-top: 1rem;
+            margin-top: 0.5rem;
+            border-top: 2px solid rgba(102, 126, 234, 0.3);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .summary-label {
+            color: #666;
+        }
+        
+        .summary-value {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .alert-error {
+            background: #fee;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 1rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(16, 185, 129, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+        
+        @media (max-width: 768px) {
+            .form-container {
+                padding: 2rem 1.5rem;
+            }
+        }
+    </style>
+    <script>
+        function calculateTotal() {
+            const amount = parseFloat(document.getElementById('amount').value) || 0;
+            const maintenance = parseFloat(document.getElementById('maintenanceAmount').value) || 0;
+            const total = amount + maintenance;
+            document.getElementById('totalDisplay').textContent = '₹' + total.toFixed(2);
+        }
+    </script>
+</head>
+<body>
+    <div class="container">
+        <div class="form-container">
+            <div class="header">
+                <h1>💳 Make Payment</h1>
+                <p>Complete your rental payment</p>
+            </div>
+            
+            <div class="rental-summary" th:if="${rental != null}">
+                <h3>Payment Summary</h3>
+                <div class="summary-item">
+                    <span class="summary-label">Agreement ID:</span>
+                    <span class="summary-value" th:text="${rental.agreementId}">A001</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Property ID:</span>
+                    <span class="summary-value" th:text="${rental.propertyId}">P001</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Monthly Rent:</span>
+                    <span class="summary-value">₹<span th:text="${rental.monthlyRent}">15000</span></span>
+                </div>
+            </div>
+            
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+            
+            <form method="post" action="/payments/make">
+                <input type="hidden" name="agreementId" th:value="${payment.agreementId}">
+                <input type="hidden" name="propertyId" th:value="${payment.propertyId}">
+                
+                <div class="form-group">
+                    <label>Rent Amount (₹) *</label>
+                    <input type="number" id="amount" name="amount" th:value="${payment.amount}" 
+                           required readonly style="background: #f3f4f6;">
+                </div>
+                
+                <div class="form-group">
+                    <label>Maintenance Amount (₹)</label>
+                    <input type="number" id="maintenanceAmount" name="maintenanceAmount" 
+                           value="0" min="0" step="100" onchange="calculateTotal()">
+                </div>
+                
+                <div class="form-group">
+                    <label>Payment Method *</label>
+                    <select name="paymentMethod" required>
+                        <option value="">Select Payment Method</option>
+                        <option value="UPI">UPI</option>
+                        <option value="Bank Transfer">Bank Transfer</option>
+                        <option value="Credit Card">Credit Card</option>
+                        <option value="Debit Card">Debit Card</option>
+                        <option value="Cash">Cash</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Transaction ID (Optional)</label>
+                    <input type="text" name="transactionId" placeholder="Enter transaction reference">
+                </div>
+                
+                <div class="rental-summary">
+                    <div class="summary-item">
+                        <span class="summary-label">Total Amount to Pay:</span>
+                        <span class="summary-value" id="totalDisplay">₹<span th:text="${payment.amount}">15000</span></span>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">💰 Complete Payment</button>
+                    <a href="/rentals" class="btn btn-secondary">← Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Rental Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 1.5rem 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .header-left h1 {
+            color: #667eea;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .header-left .welcome {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        
+        .header-right {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        .user-badge {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 600;
+        }
+        
+        .logout-btn {
+            background: #ef4444;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .dashboard-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .card-title {
+            font-size: 1.3rem;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .card-value {
+            font-size: 2.5rem;
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        .card-desc {
+            color: #666;
+            font-size: 0.95rem;
+            margin-top: 0.5rem;
+        }
+        
+        .nav-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        
+        .nav-btn {
+            background: white;
+            color: #667eea;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-decoration: none;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .nav-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .icon {
+            font-size: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .header-left h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-left">
+                <h1>🏠 Rental Management System</h1>
+                <p class="welcome">Welcome back, <span th:text="${userName}">User</span>! 👋</p>
+            </div>
+            <div class="header-right">
+                <div class="user-badge">
+                    <span th:if="${userType == 'OWNER'}">🏢 Property Owner</span>
+                    <span th:if="${userType == 'CUSTOMER'}">🏡 Customer</span>
+                </div>
+                <a href="/logout" class="logout-btn">🚪 Logout</a>
+            </div>
+        </div>
+        
+        <!-- Owner Dashboard -->
+        <div th:if="${userType == 'OWNER'}">
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <div class="card-icon">🏢</div>
+                    <div class="card-title">My Properties</div>
+                    <div class="card-value" th:text="${propertyCount}">0</div>
+                    <div class="card-desc">Total properties listed</div>
+                </div>
+                <div class="dashboard-card">
+                    <div class="card-icon">📋</div>
+                    <div class="card-title">Active Rentals</div>
+                    <div class="card-value" th:text="${rentalCount}">0</div>
+                    <div class="card-desc">Currently rented properties</div>
+                </div>
+                <div class="dashboard-card">
+                    <div class="card-icon">💰</div>
+                    <div class="card-title">Revenue</div>
+                    <div class="card-value">₹</div>
+                    <div class="card-desc">Monthly income tracking</div>
+                </div>
+            </div>
+            
+            <div class="nav-buttons">
+                <a href="/properties" class="nav-btn">
+                    <span class="icon">🏢</span>
+                    Manage Properties
+                </a>
+                <a href="/properties/add" class="nav-btn">
+                    <span class="icon">➕</span>
+                    Add New Property
+                </a>
+                <a href="/rentals" class="nav-btn">
+                    <span class="icon">📋</span>
+                    View Rentals
+                </a>
+                <a href="/payments" class="nav-btn">
+                    <span class="icon">💳</span>
+                    Payment History
+                </a>
+                <a href="/customers" class="nav-btn">
+                    <span class="icon">👥</span>
+                    View Customers
+                </a>
+            </div>
+        </div>
+        
+        <!-- Customer Dashboard -->
+        <div th:if="${userType == 'CUSTOMER'}">
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <div class="card-icon">🔍</div>
+                    <div class="card-title">Browse Properties</div>
+                    <div class="card-value">∞</div>
+                    <div class="card-desc">Find your perfect rental</div>
+                </div>
+                <div class="dashboard-card">
+                    <div class="card-icon">🏡</div>
+                    <div class="card-title">My Rentals</div>
+                    <div class="card-value" th:text="${rentalCount}">0</div>
+                    <div class="card-desc">Active rental agreements</div>
+                </div>
+                <div class="dashboard-card">
+                    <div class="card-icon">💳</div>
+                    <div class="card-title">Total Paid</div>
+                    <div class="card-value">₹<span th:text="${totalPayments != null ? totalPayments : 0}">0</span></div>
+                    <div class="card-desc">Lifetime payments</div>
+                </div>
+            </div>
+            
+            <div class="nav-buttons">
+                <a href="/properties" class="nav-btn">
+                    <span class="icon">🔍</span>
+                    Browse Properties
+                </a>
+                <a href="/rentals" class="nav-btn">
+                    <span class="icon">📋</span>
+                    My Rentals
+                </a>
+                <a href="/payments" class="nav-btn">
+                    <span class="icon">💳</span>
+                    My Payments
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

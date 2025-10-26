@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customers - Rental Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 1.5rem 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .header h1 {
+            color: #667eea;
+            font-size: 2rem;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+        
+        .customers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .customer-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+        
+        .customer-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        .customer-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .customer-avatar {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+        }
+        
+        .customer-info {
+            flex: 1;
+        }
+        
+        .customer-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.25rem;
+        }
+        
+        .customer-id {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .customer-details {
+            display: grid;
+            gap: 0.75rem;
+        }
+        
+        .detail-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #666;
+        }
+        
+        .detail-icon {
+            font-size: 1.2rem;
+        }
+        
+        .detail-text {
+            flex: 1;
+        }
+        .empty-state {
+            background: white;
+            padding: 4rem 2rem;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .empty-icon {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .empty-title {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        
+        .empty-desc {
+            color: #666;
+        }
+        
+        @media (max-width: 768px) {
+            .customers-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>👥 Customers</h1>
+            <a href="/dashboard" class="btn btn-secondary">← Back to Dashboard</a>
+        </div>
+        
+        <div th:if="${#lists.isEmpty(customers)}" class="empty-state">
+            <div class="empty-icon">👥</div>
+            <h2 class="empty-title">No Customers Found</h2>
+            <p class="empty-desc">Customer information will appear here once they register</p>
+        </div>
+        
+        <div class="customers-grid" th:if="${!#lists.isEmpty(customers)}">
+            <div class="customer-card" th:each="customer : ${customers}">
+                <div class="customer-header">
+                    <div class="customer-avatar">👤</div>
+                    <div class="customer-info">
+                        <div class="customer-name" th:text="${customer.customerName}">Customer Name</div>
+                        <div class="customer-id" th:text="'ID: ' + ${customer.customerId}">ID: C001</div>
+                    </div>
+                </div>
+                
+                <div class="customer-details">
+                    <div class="detail-row">
+                        <span class="detail-icon">📞</span>
+                        <span class="detail-text" th:text="${customer.contactNumber}">9876543210</span>
+                    </div>
+                    <div class="detail-row" th:if="${customer.email != null}">
+                        <span class="detail-icon">📧</span>
+                        <span class="detail-text" th:text="${customer.email}">customer@example.com</span>
+                    </div>
+                    <div class="detail-row" th:if="${customer.occupation != null}">
+                        <span class="detail-icon">💼</span>
+                        <span class="detail-text" th:text="${customer.occupation}">Occupation</span>
+                    </div>
+                    <div class="detail-row" th:if="${customer.address != null}">
+                        <span class="detail-icon">📍</span>
+                        <span class="detail-text" th:text="${customer.address}">Address</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
